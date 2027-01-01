@@ -10,6 +10,7 @@ from rt_engine import analyze
 
 
 def benchmark(folder):
+    """Rotate synchronous and threaded reads and check every result against the first run."""
     with source('bgen',folder/'paired.bgen',folder/'paired.sample') as g:
         y=aligned(folder/'pheno.txt',g.ids,['Y'])
         cov=aligned(folder/'cov.txt',g.ids)
