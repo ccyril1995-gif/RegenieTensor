@@ -26,6 +26,7 @@ def _load(g, idx, like):
 
 
 def _ridge(x, y, slices, penalties):
+    """Yield one coefficient tensor per fold, indexed by penalty, marker and trait."""
     # Accumulate each held-out cross-product once. Solve all traits together.
     parts = [x[s].T@x[s] for s in slices]
     gram = sum(parts)
