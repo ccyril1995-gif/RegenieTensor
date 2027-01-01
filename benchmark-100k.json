@@ -1,0 +1,734 @@
+{
+  "qt": {
+    "original": {
+      "times": [
+        197.24667624,
+        16.002806367999995
+      ],
+      "commands": [
+        [
+          "regenie",
+          "--bed",
+          "sim",
+          "--covarFile",
+          "cov",
+          "--phenoFile",
+          "pheno",
+          "--phenoColList",
+          "Q1,Q2",
+          "--qt",
+          "--bsize",
+          "625",
+          "--threads",
+          "12",
+          "--step",
+          "1",
+          "--cv",
+          "5",
+          "--out",
+          "fitqt"
+        ],
+        [
+          "regenie",
+          "--bed",
+          "sim",
+          "--covarFile",
+          "cov",
+          "--phenoFile",
+          "pheno",
+          "--phenoColList",
+          "Q1,Q2",
+          "--qt",
+          "--bsize",
+          "625",
+          "--threads",
+          "12",
+          "--step",
+          "2",
+          "--pred",
+          "fitqt_pred.list",
+          "--out",
+          "refqt"
+        ]
+      ]
+    },
+    "gpu": {
+      "times": [
+        30.634869327999922
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "regenie_tensor",
+          "--bed",
+          "sim",
+          "--covarFile",
+          "cov",
+          "--phenoFile",
+          "pheno",
+          "--phenoColList",
+          "Q1,Q2",
+          "--qt",
+          "--device",
+          "cuda",
+          "--block",
+          "625",
+          "--out",
+          "gpuqt.npz"
+        ]
+      ]
+    },
+    "ref_seconds": 213.249482608,
+    "gpu_seconds": 30.634869327999922,
+    "speedup": 6.961005131923066,
+    "Q1": {
+      "loco": {
+        "count": 400000,
+        "max_abs": 0.000004921945927938154,
+        "mean_abs": 1.7619282814743813e-7,
+        "corr": 0.9999999999995135
+      },
+      "penalty": [
+        0.5,
+        0.5
+      ],
+      "failed": 0,
+      "corrected": 0,
+      "beta": {
+        "count": 100000,
+        "max_abs": 5.03662345802125e-7,
+        "mean_abs": 5.083181770804441e-9,
+        "corr": 0.9999999999988655
+      },
+      "se": {
+        "count": 100000,
+        "max_abs": 4.997222276606483e-8,
+        "mean_abs": 3.1435019042342064e-9,
+        "corr": 0.9999999999975533
+      },
+      "neg_log10_p": {
+        "count": 100000,
+        "max_abs": 0.0004613693178328049,
+        "mean_abs": 5.017664941003043e-7,
+        "corr": 0.999999999999104
+      },
+      "lead": [
+        "rs22643",
+        "rs22643"
+      ],
+      "ref_missing": 0,
+      "genomewide_disagreements": 0
+    },
+    "Q2": {
+      "loco": {
+        "count": 400000,
+        "max_abs": 4.999986685239044e-7,
+        "mean_abs": 1.615841029246987e-7,
+        "corr": 0.9999999999993417
+      },
+      "penalty": [
+        0.5,
+        0.5
+      ],
+      "failed": 0,
+      "corrected": 0,
+      "beta": {
+        "count": 100000,
+        "max_abs": 4.3393966557558894e-7,
+        "mean_abs": 4.9660068117968985e-9,
+        "corr": 0.9999999999988914
+      },
+      "se": {
+        "count": 100000,
+        "max_abs": 4.991541736193428e-8,
+        "mean_abs": 3.0334939142748726e-9,
+        "corr": 0.9999999999977972
+      },
+      "neg_log10_p": {
+        "count": 100000,
+        "max_abs": 0.000488746205931534,
+        "mean_abs": 4.918567666589844e-7,
+        "corr": 0.999999999998679
+      },
+      "lead": [
+        "rs68416",
+        "rs68416"
+      ],
+      "ref_missing": 0,
+      "genomewide_disagreements": 0
+    }
+  },
+  "score": {
+    "original": {
+      "times": [
+        237.72495658600002,
+        15.668362871
+      ],
+      "commands": [
+        [
+          "regenie",
+          "--bed",
+          "sim",
+          "--covarFile",
+          "cov",
+          "--phenoFile",
+          "pheno",
+          "--phenoColList",
+          "B1,B2",
+          "--bt",
+          "--bsize",
+          "625",
+          "--threads",
+          "12",
+          "--step",
+          "1",
+          "--cv",
+          "5",
+          "--out",
+          "fitbt"
+        ],
+        [
+          "regenie",
+          "--bed",
+          "sim",
+          "--covarFile",
+          "cov",
+          "--phenoFile",
+          "pheno",
+          "--phenoColList",
+          "B1,B2",
+          "--bt",
+          "--bsize",
+          "625",
+          "--threads",
+          "12",
+          "--step",
+          "2",
+          "--pred",
+          "fitbt_pred.list",
+          "--out",
+          "refscore"
+        ]
+      ]
+    },
+    "gpu": {
+      "times": [
+        48.509864842999946
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "regenie_tensor",
+          "--bed",
+          "sim",
+          "--covarFile",
+          "cov",
+          "--phenoFile",
+          "pheno",
+          "--phenoColList",
+          "B1,B2",
+          "--bt",
+          "--device",
+          "cuda",
+          "--block",
+          "625",
+          "--out",
+          "gpuscore.npz"
+        ]
+      ]
+    },
+    "ref_seconds": 253.39331945700002,
+    "gpu_seconds": 48.509864842999946,
+    "speedup": 5.223542062570085,
+    "B1": {
+      "loco": {
+        "count": 400000,
+        "max_abs": 0.000004999747424738743,
+        "mean_abs": 1.9547402500897683e-7,
+        "corr": 0.9999999999995668
+      },
+      "penalty": [
+        0.75,
+        0.75
+      ],
+      "failed": 0,
+      "corrected": 0,
+      "beta": {
+        "count": 100000,
+        "max_abs": 5.060919187616086e-7,
+        "mean_abs": 1.6809237066193416e-8,
+        "corr": 0.9999999999988628
+      },
+      "se": {
+        "count": 100000,
+        "max_abs": 5.0706961893243196e-8,
+        "mean_abs": 2.498649005666707e-8,
+        "corr": 0.9999999999885385
+      },
+      "neg_log10_p": {
+        "count": 100000,
+        "max_abs": 0.0004582013570484378,
+        "mean_abs": 5.934759709154877e-7,
+        "corr": 0.9999999999973703
+      },
+      "lead": [
+        "rs236",
+        "rs236"
+      ],
+      "ref_missing": 0,
+      "genomewide_disagreements": 0
+    },
+    "B2": {
+      "loco": {
+        "count": 400000,
+        "max_abs": 0.000005001995738718179,
+        "mean_abs": 2.1998835771577576e-7,
+        "corr": 0.9999999999994816
+      },
+      "penalty": [
+        0.75,
+        0.75
+      ],
+      "failed": 0,
+      "corrected": 0,
+      "beta": {
+        "count": 100000,
+        "max_abs": 5.154359539183417e-7,
+        "mean_abs": 2.3020607236642634e-8,
+        "corr": 0.9999999999993789
+      },
+      "se": {
+        "count": 100000,
+        "max_abs": 5.009162669933342e-7,
+        "mean_abs": 2.7216384537976297e-8,
+        "corr": 0.9999999999949122
+      },
+      "neg_log10_p": {
+        "count": 100000,
+        "max_abs": 0.00004553190744616131,
+        "mean_abs": 4.6824193944686135e-7,
+        "corr": 0.9999999999982092
+      },
+      "lead": [
+        "rs18",
+        "rs18"
+      ],
+      "ref_missing": 0,
+      "genomewide_disagreements": 0
+    }
+  },
+  "spa": {
+    "original": {
+      "times": [
+        237.72495658600002,
+        15.66723580100006
+      ],
+      "commands": [
+        [
+          "regenie",
+          "--bed",
+          "sim",
+          "--covarFile",
+          "cov",
+          "--phenoFile",
+          "pheno",
+          "--phenoColList",
+          "B1,B2",
+          "--bt",
+          "--bsize",
+          "625",
+          "--threads",
+          "12",
+          "--step",
+          "1",
+          "--cv",
+          "5",
+          "--out",
+          "fitbt"
+        ],
+        [
+          "regenie",
+          "--bed",
+          "sim",
+          "--covarFile",
+          "cov",
+          "--phenoFile",
+          "pheno",
+          "--phenoColList",
+          "B1,B2",
+          "--bt",
+          "--bsize",
+          "625",
+          "--threads",
+          "12",
+          "--step",
+          "2",
+          "--pred",
+          "fitbt_pred.list",
+          "--spa",
+          "--pThresh",
+          "0.001",
+          "--out",
+          "refspa"
+        ]
+      ]
+    },
+    "gpu": {
+      "times": [
+        46.79804707400001
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "regenie_tensor",
+          "--bed",
+          "sim",
+          "--covarFile",
+          "cov",
+          "--phenoFile",
+          "pheno",
+          "--phenoColList",
+          "B1,B2",
+          "--bt",
+          "--device",
+          "cuda",
+          "--block",
+          "625",
+          "--spa",
+          "--pThresh",
+          "0.001",
+          "--out",
+          "gpuspa.npz"
+        ]
+      ]
+    },
+    "ref_seconds": 253.39219238700008,
+    "gpu_seconds": 46.79804707400001,
+    "speedup": 5.414589031596136,
+    "B1": {
+      "loco": {
+        "count": 400000,
+        "max_abs": 0.000004999747424738743,
+        "mean_abs": 1.9547402500897683e-7,
+        "corr": 0.9999999999995668
+      },
+      "penalty": [
+        0.75,
+        0.75
+      ],
+      "failed": 0,
+      "corrected": 188,
+      "beta": {
+        "count": 100000,
+        "max_abs": 5.060919187616086e-7,
+        "mean_abs": 1.6812137543775974e-8,
+        "corr": 0.9999999999988584
+      },
+      "beta_corrected": {
+        "count": 188,
+        "max_abs": 4.837298490101283e-7,
+        "mean_abs": 4.132641946313111e-8,
+        "corr": 0.9999999999995733
+      },
+      "se": {
+        "count": 100000,
+        "max_abs": 5.0706961893243196e-8,
+        "mean_abs": 2.498649005666766e-8,
+        "corr": 0.9999999999885385
+      },
+      "se_corrected": {
+        "count": 188,
+        "max_abs": 4.972175307246807e-8,
+        "mean_abs": 2.651880718329986e-8,
+        "corr": 0.9999999999872901
+      },
+      "neg_log10_p": {
+        "count": 100000,
+        "max_abs": 0.00017367866018958011,
+        "mean_abs": 5.86334160125904e-7,
+        "corr": 0.9999999999992157
+      },
+      "neg_log10_p_corrected": {
+        "count": 188,
+        "max_abs": 0.00017367866018958011,
+        "mean_abs": 0.000006568421241555762,
+        "corr": 0.9999999999996766
+      },
+      "lead": [
+        "rs236",
+        "rs236"
+      ],
+      "ref_missing": 0,
+      "genomewide_disagreements": 0,
+      "ref_targets": 188,
+      "target_disagreements": 0
+    },
+    "B2": {
+      "loco": {
+        "count": 400000,
+        "max_abs": 0.000005001995738718179,
+        "mean_abs": 2.1998835771577576e-7,
+        "corr": 0.9999999999994816
+      },
+      "penalty": [
+        0.75,
+        0.75
+      ],
+      "failed": 0,
+      "corrected": 114,
+      "beta": {
+        "count": 100000,
+        "max_abs": 5.154359539183417e-7,
+        "mean_abs": 2.304892974119664e-8,
+        "corr": 0.999999999999374
+      },
+      "beta_corrected": {
+        "count": 114,
+        "max_abs": 4.94146527446615e-7,
+        "mean_abs": 1.6065885730815982e-7,
+        "corr": 0.9999999999986755
+      },
+      "se": {
+        "count": 100000,
+        "max_abs": 5.009162669933342e-7,
+        "mean_abs": 2.7216384537977548e-8,
+        "corr": 0.9999999999949122
+      },
+      "se_corrected": {
+        "count": 114,
+        "max_abs": 1.7481819977738233e-7,
+        "mean_abs": 2.669280752000086e-8,
+        "corr": 0.9999999999966184
+      },
+      "neg_log10_p": {
+        "count": 100000,
+        "max_abs": 0.00004238390665278757,
+        "mean_abs": 4.673979202968999e-7,
+        "corr": 0.9999999999982293
+      },
+      "neg_log10_p_corrected": {
+        "count": 114,
+        "max_abs": 0.00004238390665278757,
+        "mean_abs": 0.000003146932517305744,
+        "corr": 0.9999999999997341
+      },
+      "lead": [
+        "rs18",
+        "rs18"
+      ],
+      "ref_missing": 0,
+      "genomewide_disagreements": 0,
+      "ref_targets": 114,
+      "target_disagreements": 0
+    }
+  },
+  "firth": {
+    "original": {
+      "times": [
+        237.72495658600002,
+        19.881930659999966
+      ],
+      "commands": [
+        [
+          "regenie",
+          "--bed",
+          "sim",
+          "--covarFile",
+          "cov",
+          "--phenoFile",
+          "pheno",
+          "--phenoColList",
+          "B1,B2",
+          "--bt",
+          "--bsize",
+          "625",
+          "--threads",
+          "12",
+          "--step",
+          "1",
+          "--cv",
+          "5",
+          "--out",
+          "fitbt"
+        ],
+        [
+          "regenie",
+          "--bed",
+          "sim",
+          "--covarFile",
+          "cov",
+          "--phenoFile",
+          "pheno",
+          "--phenoColList",
+          "B1,B2",
+          "--bt",
+          "--bsize",
+          "625",
+          "--threads",
+          "12",
+          "--step",
+          "2",
+          "--pred",
+          "fitbt_pred.list",
+          "--firth",
+          "--pThresh",
+          "0.001",
+          "--out",
+          "reffirth"
+        ]
+      ]
+    },
+    "gpu": {
+      "times": [
+        66.09208460999992
+      ],
+      "commands": [
+        [
+          "python",
+          "-m",
+          "regenie_tensor",
+          "--bed",
+          "sim",
+          "--covarFile",
+          "cov",
+          "--phenoFile",
+          "pheno",
+          "--phenoColList",
+          "B1,B2",
+          "--bt",
+          "--device",
+          "cuda",
+          "--block",
+          "625",
+          "--firth",
+          "--pThresh",
+          "0.001",
+          "--out",
+          "gpufirth.npz"
+        ]
+      ]
+    },
+    "ref_seconds": 257.606887246,
+    "gpu_seconds": 66.09208460999992,
+    "speedup": 3.897696505808554,
+    "B1": {
+      "loco": {
+        "count": 400000,
+        "max_abs": 0.000004999747424738743,
+        "mean_abs": 1.9547402500897683e-7,
+        "corr": 0.9999999999995668
+      },
+      "penalty": [
+        0.75,
+        0.75
+      ],
+      "failed": 0,
+      "corrected": 188,
+      "beta": {
+        "count": 100000,
+        "max_abs": 5.060919187616086e-7,
+        "mean_abs": 1.68129255084007e-8,
+        "corr": 0.999999999998861
+      },
+      "beta_corrected": {
+        "count": 188,
+        "max_abs": 4.6346204235492294e-7,
+        "mean_abs": 4.1745549582668036e-8,
+        "corr": 0.9999999999995527
+      },
+      "se": {
+        "count": 100000,
+        "max_abs": 5.0706961893243196e-8,
+        "mean_abs": 2.498285781293925e-8,
+        "corr": 0.9999999999885401
+      },
+      "se_corrected": {
+        "count": 188,
+        "max_abs": 4.9988687658014674e-8,
+        "mean_abs": 2.458676264691029e-8,
+        "corr": 0.9999999999883687
+      },
+      "neg_log10_p": {
+        "count": 100000,
+        "max_abs": 0.000450207760820831,
+        "mean_abs": 5.922141413388257e-7,
+        "corr": 0.9999999999987171
+      },
+      "neg_log10_p_corrected": {
+        "count": 188,
+        "max_abs": 0.000450207760820831,
+        "mean_abs": 0.000009696070822897128,
+        "corr": 0.9999999999993425
+      },
+      "lead": [
+        "rs236",
+        "rs236"
+      ],
+      "ref_missing": 0,
+      "genomewide_disagreements": 0,
+      "ref_targets": 188,
+      "target_disagreements": 0
+    },
+    "B2": {
+      "loco": {
+        "count": 400000,
+        "max_abs": 0.000005001995738718179,
+        "mean_abs": 2.1998835771577576e-7,
+        "corr": 0.9999999999994816
+      },
+      "penalty": [
+        0.75,
+        0.75
+      ],
+      "failed": 0,
+      "corrected": 114,
+      "beta": {
+        "count": 100000,
+        "max_abs": 5.154359539183417e-7,
+        "mean_abs": 2.3051439773307825e-8,
+        "corr": 0.9999999999993703
+      },
+      "beta_corrected": {
+        "count": 114,
+        "max_abs": 5.102105759824394e-7,
+        "mean_abs": 1.628606398618317e-7,
+        "corr": 0.9999999999985321
+      },
+      "se": {
+        "count": 100000,
+        "max_abs": 5.009162669933342e-7,
+        "mean_abs": 2.721534084791862e-8,
+        "corr": 0.9999999999949102
+      },
+      "se_corrected": {
+        "count": 114,
+        "max_abs": 2.2410784890347646e-7,
+        "mean_abs": 2.5777289924451867e-8,
+        "corr": 0.9999999999960141
+      },
+      "neg_log10_p": {
+        "count": 100000,
+        "max_abs": 0.00004436008011232673,
+        "mean_abs": 4.6836315566136725e-7,
+        "corr": 0.9999999999982311
+      },
+      "neg_log10_p_corrected": {
+        "count": 114,
+        "max_abs": 0.00004436008011232673,
+        "mean_abs": 0.000003993630205435002,
+        "corr": 0.999999999999525
+      },
+      "lead": [
+        "rs18",
+        "rs18"
+      ],
+      "ref_missing": 0,
+      "genomewide_disagreements": 0,
+      "ref_targets": 114,
+      "target_disagreements": 0
+    }
+  }
+}
