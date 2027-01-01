@@ -16,6 +16,10 @@ regenie-tensor --help
 
 Default installation creates .venv-linux in the checkout. RT_VENV may specify an existing dedicated virtual environment by absolute path. This option was used in WSL. On Ubuntu with missing ensurepip, install the matching python3-venv package. The installer downloads numerical packages and PyTorch CUDA dependencies. Set TORCH_VERSION and TORCH_INDEX together to select a compatible build from [PyTorch](https://pytorch.org/get-started/locally/). If a compatible CUDA environment is already configured, install with `python -m pip install .` or install the wheel directly.
 
+## Check the installation
+
+Run `python -m unittest discover -v` in the checkout. A single-GPU host skips the two-device test. Use `python -m unittest test_phase4.Phase4.test_dispatch -v` to check the dispatcher with simulated device assignments.
+
 ## Single-node scheduling
 
 The --gpus argument accepts distinct visible ordinals. For example, with CUDA_VISIBLE_DEVICES=3,5 use --gpus 0,1. Select at least one same-type phenotype per GPU with --phenoColList. The scheduler assigns contiguous groups to separate worker threads. Each opens its own file reader, fits its traits on all samples and variants, and returns results in the original order. Sample, variant, chromosome and fold metadata are checked across workers. A single trait cannot be split across GPUs. Repeated reads and duplicate computation can outweigh parallelism for small trait counts.
