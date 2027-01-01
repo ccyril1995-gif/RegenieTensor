@@ -16,6 +16,7 @@ def errors(a,b):
 
 
 def compare(root,mode):
+    """Align tests by marker and LOCO by sample ID before computing deviations from REGENIE."""
     gpu='gpu'+mode
     ref='ref'+mode
     with np.load(root/(gpu+'.npz')) as z:
