@@ -75,6 +75,7 @@ def _normal_quantile(logtail):
 
 
 def spa_batch(c,g,y,eta,sparse=True):
+    """Evaluate both tails for each variant, optionally approximating noncarriers as normal."""
     p=eta.sigmoid()
     wt=p*(-eta).sigmoid()
     wc=wt[:,None]*c
