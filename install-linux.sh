@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# RT_VENV selects an existing environment or the destination for a new one.
+# Set TORCH_INDEX and TORCH_VERSION together for a different CUDA build.
 set -euo pipefail
 cd "$(dirname "$0")"
 venv=${RT_VENV:-"$PWD/.venv-linux"}
