@@ -6,6 +6,7 @@ import numpy as np
 
 
 def make(folder, n, m, plink):
+    """Create paired BED, BGEN and PGEN inputs with shuffled covariate rows for alignment tests."""
     folder = Path(folder).resolve()
     folder.mkdir()
     rng = np.random.default_rng(123)
