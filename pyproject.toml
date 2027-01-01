@@ -5,6 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "regenie-tensor-prototype"
 version = "0.4.0"
+description = "Two-step whole-genome regression for quantitative and binary traits with PyTorch and CUDA"
 requires-python = ">=3.10"
 dependencies = ["numpy>=1.25", "scipy>=1.11", "torch>=2.7", "zstandard>=0.22", "threadpoolctl>=3.1"]
 
