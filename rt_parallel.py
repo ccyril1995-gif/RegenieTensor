@@ -37,6 +37,7 @@ def stream(g,specs,like,load,workers):
 
 
 def partition(names,devices):
+    """Split ordered trait names into contiguous groups, one per distinct CUDA device."""
     if not devices or len(devices)>len(names) or len(set(devices))!=len(devices):
         raise ValueError('Supply distinct devices and at least one phenotype per device')
     if len(set(names))!=len(names):
