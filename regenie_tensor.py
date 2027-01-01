@@ -157,6 +157,7 @@ def demo(n=1024, m=256):
 
 
 def file_run(a):
+    """Align named traits, run both stages and attach test-marker and sample metadata."""
     from contextlib import ExitStack
     kind = next(k for k in ("bed","bgen","pgen") if getattr(a,k))
     with ExitStack() as stack:
