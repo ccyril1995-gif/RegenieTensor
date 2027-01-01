@@ -1,9 +1,11 @@
+# Local Python builds and environments
 __pycache__/
 *.py[cod]
 .venv*/
 *.egg-info/
 dist/
 build/
+# Local tools, generated cohorts and analysis outputs
 tools/
 validation/
 backup-*/
@@ -28,3 +30,10 @@ pheno
 cov
 .env
 
+*.bgen.bgi
+*.vcf
+*.vcf.gz
+*.bcf
+*.psam.zst
+*.pvar.zst
+*_pred.list
