@@ -5,6 +5,7 @@ from regenie_tensor import run, demo, ridge, GRID
 
 
 class Tests(unittest.TestCase):
+    """Check ridge solves, extreme tails, adjusted single-marker tests and CUDA parity."""
     def test_ridge(self):
         g, _, y, _ = demo(100, 15)
         x = g.astype(float)
