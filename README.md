@@ -31,6 +31,45 @@ To install the packaged release in an existing CUDA-enabled PyTorch environment,
 
 For a source install in a dedicated environment that already has PyTorch, run `python -m pip install .` and `python -m unittest discover -v`. Use --device cpu for CPU execution. Install a CUDA build of PyTorch to run on a GPU.
 
+## Performance and agreement with REGENIE
+
+On **100,000 synthetic samples × 100,000 variants**, RegenieTensor 0.4 completed the four two-trait analyses **3.90× to 6.96× faster** than [REGENIE 4.1.3](https://github.com/rgcgithub/regenie/releases/tag/v4.1.3). Both programs agreed on every significance call at **p ≤ 5 × 10⁻⁸**.
+
+| Analysis (two traits per run) | REGENIE CPU | RegenieTensor GPU | Speedup | Largest absolute difference in −log₁₀(p) |
+|---|---:|---:|---:|---:|
+| Quantitative | 213.25 s | 30.63 s | 6.96× | 0.000489 |
+| Binary score | 253.39 s | 48.51 s | 5.22× | 0.000458 |
+| Binary + SPA | 253.39 s | 46.80 s | 5.41× | 0.000174 |
+| Binary + Firth | 257.61 s | 66.09 s | 3.90× | 0.000450 |
+
+**Timing.** Each row is one end-to-end observation on Ubuntu under WSL2 with a Ryzen 9 7900 (12 CPU threads) and a single RTX 4090 (PyTorch 2.11.0+cu128, FP64). REGENIE used the Linux MKL build. Both workflows read the same PLINK BED files. REGENIE ran two commands and wrote intermediate LOCO predictions. Each binary row includes the same 237.72 s Step 1 fit plus its own Step 2 time. Each GPU row includes a fresh Python process, CUDA startup, both steps and NPZ output. The GPU retained LOCO predictions in memory. Input generation and comparison were excluded. These single-run ratios do not measure multi-GPU scaling or establish a performance ranking between the binary corrections.
+
+**Numerical agreement.** We aligned variants by ID, position, chromosome and alleles, and LOCO predictions by sample ID. All eight trait-by-analysis comparisons matched on lead variant and selected ridge parameter. The 800,000 comparisons include repeated analyses of the same two binary traits. The largest absolute differences were 5.16 × 10⁻⁷ for beta, 5.08 × 10⁻⁸ for SE and 0.000489 for −log₁₀(p). At a score threshold of 0.001, each program selected the same 302 trait–variant pairs for each correction (188 for B1 and 114 for B2). No corrections failed. Agreement with printed reference values includes rounding and does not establish calibration in real cohorts.
+
+### Reproduce the comparison
+
+Use a fresh directory name, a local copy of the official executable and an installed CUDA environment. The generator uses seed 202701, four autosomes, two covariates, five contiguous folds and blocks of 625 markers. The binary traits have 18,799 and 3,497 cases. The BED file alone takes 2.5 GB.
+
+```bash
+export OMP_NUM_THREADS=12 MKL_NUM_THREADS=12 OPENBLAS_NUM_THREADS=1
+python phase4_bench.py cohort --generate --reference /path/to/regenie
+python phase4_bench.py cohort
+python phase4_compare.py cohort
+```
+
+See [per-trait errors, timings and commands](benchmark-100k.json). Executable paths are shortened for portability.
+
+## File guide
+
+| Task | Files |
+|---|---|
+| Install or run the CLI | [Linux setup](LINUX.md), [installer](install-linux.sh), [command-line options](regenie_tensor.py) |
+| Read genotypes and match samples | [BED, BGEN and PGEN readers](genotypes.py) |
+| Fit and test traits | [Ridge and association engine](rt_engine.py), [CPU corrections](rt_corrections.py), [CUDA corrections](rt_gpu.py) |
+| Stream BGEN or distribute traits | [Prefetch and GPU scheduling](rt_parallel.py), [I/O timing](benchmark_bgen.py) |
+| Generate and verify synthetic data | [Small fixtures](simulate.py), [100k workload](phase4_bench.py), [reference comparison](phase4_compare.py) |
+| Check correctness | [File formats](test_files.py), [regression](test_tensor.py), [binary models](test_phase3.py), [GPU dispatch](test_phase4.py) |
+
 ## Example analyses
 
 ```bash
