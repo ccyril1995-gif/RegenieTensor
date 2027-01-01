@@ -8,6 +8,7 @@ from regenie_tensor import demo,run
 
 
 class Phase3(unittest.TestCase):
+    """Test separate versus joint fits, separation, score thresholds and allele flips."""
     def setUp(self):
         self.g,self.chrom,y,self.c=demo(301,32)
         self.y=np.column_stack((y,y[::-1]))
