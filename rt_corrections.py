@@ -51,6 +51,7 @@ def _fit_firth(x, y, offset, initial, fixed=False, maxiter=100):
 
 
 def firth(c, g, y, offset, start):
+    """Return the fitted log odds ratio, information-based SE and negative log10 LRT p-value."""
     x = np.column_stack((c,g))
     b0, ll0, _ = _fit_firth(x,y,offset,np.r_[start,0.],True)
     b, ll, se = _fit_firth(x,y,offset,b0)
