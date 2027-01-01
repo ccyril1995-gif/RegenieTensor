@@ -13,6 +13,7 @@ B=625
 
 
 def generate():
+    """Write a seeded four-chromosome BED cohort with two continuous and two binary traits."""
     rng=np.random.default_rng(202701)
     cov=rng.normal(size=(N,2))
     effects=np.zeros((N,4))
