@@ -25,6 +25,7 @@ def make_bgen(path, codec, bits, phased=0):
 
 
 class FileTests(unittest.TestCase):
+    """Exercise allele order, missing calls, compression, input errors and sample matching."""
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
