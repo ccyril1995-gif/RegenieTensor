@@ -213,6 +213,7 @@ def source(kind, path, sample=None, flip=False, plink=None):
 
 
 def aligned(path, ids, columns=None):
+    """Match phenotype or covariate rows to genotype (FID, IID) pairs in input order."""
     it = rows(path)
     header = next(it)
     if header[:2] not in (['FID','IID'],['#FID','IID']) or len(header)<3:
