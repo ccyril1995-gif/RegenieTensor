@@ -14,6 +14,7 @@ from test_files import make_bgen
 
 
 class Phase4(unittest.TestCase):
+    """Exercise dispatch, streaming and correction batches, including a hardware-gated two-GPU run."""
     def test_partition(self):
         self.assertEqual(partition(list('ABCDE'),[2,1]),[(2,list('ABC')),(1,list('DE'))])
         for devices in [[0,0],[],[0,1,2]]:
