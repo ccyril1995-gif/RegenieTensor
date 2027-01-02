@@ -179,7 +179,7 @@ def file_run(a):
             result=run(g,g.chrom,y[:,0],cov,device=a.device,block=a.block,folds=a.folds,testing=testing)
         else:
             from rt_engine import analyze
-            result=analyze(g,g.chrom,y,cov,binary=a.bt,correction=a.correction,
+            result=analyze(g,g.chrom,y,cov,backend=a.backend,binary=a.bt,correction=a.correction,
                                threshold=a.pThresh,io_workers=a.io_workers,correction_batch=a.correction_batch,sparse_spa=not a.spa_full,device=a.device,block=a.block,folds=a.folds,testing=testing)
             if not a.bt:
                 result["cv_mse"]=result["cv_loss"]
@@ -223,6 +223,7 @@ def main(argv=None):
     p.add_argument("--test-sample", type=Path)
     p.add_argument("--test-ref-first", action="store_true")
     p.add_argument("--method", choices=("regenie-qt","prototype"))
+    p.add_argument("--backend",choices=["auto","torch","native"],default="auto",help="CUDA extension when available, original PyTorch, or mandatory CUDA extension")
     p.add_argument("--device", choices=["cpu", "cuda"], default="cuda" if torch.cuda.is_available() else "cpu")
     p.add_argument("--gpus",help="Comma-separated visible CUDA IDs for trait parallelism")
     p.add_argument("--io-workers",type=int,default=4,help="BGEN decoder threads per device, 0 for synchronous I/O")
@@ -231,6 +232,8 @@ def main(argv=None):
     p.add_argument("--folds", type=int, default=5)
     p.add_argument("--out", type=Path, required=True)
     a = p.parse_args(argv)
+    if a.backend=='native' and (a.device!='cuda' or a.method=='prototype'):
+        p.error("--backend native requires --device cuda and the two-stage regression engine")
     if a.gpus and (not a.phenoColList or a.method=='prototype' or a.device!='cuda'):
         p.error("--gpus requires --device cuda, --phenoColList and the default engine")
     if a.spa_full and a.correction!='spa':
@@ -261,13 +264,20 @@ def main(argv=None):
     if a.demo or a.data:
         if a.test_bgen or a.phenoFile or a.covarFile or a.sample or a.ref_first:
             p.error("Genotype file options require --bed, --bgen or --pgen")
-        result = run(*data, device=a.device, block=a.block, folds=a.folds, compatible=a.method=="regenie-qt")
+        if a.method=="regenie-qt" or a.backend=="native":
+            from rt_engine import analyze
+            result=analyze(*data,device=a.device,block=a.block,folds=a.folds,backend=a.backend)
+            result["cv_mse"]=result["cv_loss"]
+            if data[2].ndim==1:
+                for key in ("beta","se","neg_log10_p","p","test","loco","penalty","cv_loss","cv_mse"):
+                    result[key]=result[key][0]
+        else:
+            result=run(*data,device=a.device,block=a.block,folds=a.folds)
+    result.setdefault("backend","torch")
     with a.out.open("xb") as f:
         np.savez(f, **result)
-    print(a.device, result["method"], "penalty", result["penalty"], "max -log10 P", np.nanmax(result["neg_log10_p"]), a.out)
+    print(a.device, result["backend"], result["method"], "penalty", result["penalty"], "max -log10 P", np.nanmax(result["neg_log10_p"]), a.out)
 
 
 if __name__ == "__main__":
     main()
-
-
