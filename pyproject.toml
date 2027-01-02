@@ -13,4 +13,5 @@ dependencies = ["numpy>=1.25", "scipy>=1.11", "torch>=2.7", "zstandard>=0.22", "
 regenie-tensor = "regenie_tensor:main"
 
 [tool.setuptools]
+package-dir = {"" = "src"}
 py-modules = ["regenie_tensor", "genotypes", "rt_engine", "rt_corrections", "rt_parallel", "rt_gpu", "rt_native"]

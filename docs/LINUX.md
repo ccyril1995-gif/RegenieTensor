@@ -8,7 +8,7 @@ From a source checkout or extracted archive run the following commands.
 
 ```bash
 nvidia-smi
-bash install-linux.sh
+bash bin/install-linux.sh
 source .venv-linux/bin/activate
 python -m pip check
 regenie-tensor --help
@@ -20,13 +20,13 @@ After the base install, see [C++/CUDA setup](NATIVE.md) for prebuilt wheels and 
 
 ## Check the installation
 
-Run `python -m unittest discover -v` in the checkout. A single-GPU host skips the two-device test. Use `python -m unittest test_phase4.Phase4.test_dispatch -v` to check the dispatcher with simulated device assignments.
+Run `python -m unittest discover -s test -t . -v` in the checkout. A single-GPU host skips the two-device test. Use `python -m unittest test.test_phase4.Phase4.test_dispatch -v` to check the dispatcher with simulated device assignments.
 
 ## Single-node scheduling
 
 The --gpus argument accepts distinct visible ordinals. For example, with CUDA_VISIBLE_DEVICES=3,5 use --gpus 0,1. Select at least one same-type phenotype per GPU with --phenoColList. The scheduler assigns contiguous groups to separate worker threads. Each opens its own file reader, fits its traits on all samples and variants, and returns results in the original order. Sample, variant, chromosome and fold metadata are checked across workers. A single trait cannot be split across GPUs. Repeated reads and duplicate computation can outweigh parallelism for small trait counts.
 
-Inside a two-GPU job allocation, first run `python -m unittest test_phase4.Phase4.test_two_devices -v`. A skip means the process sees fewer than two devices. Compare against a single-device job before scaling up.
+Inside a two-GPU job allocation, first run `python -m unittest test.test_phase4.Phase4.test_two_devices -v`. A skip means the process sees fewer than two devices. Compare against a single-device job before scaling up.
 
 ```bash
 export OMP_NUM_THREADS=12 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=12
@@ -40,4 +40,4 @@ regenie-tensor --bed sim --phenoFile pheno --covarFile cov --bt \
 * Model calculations use FP64. The reduced matrix alone requires about 8 × samples × traits per GPU × 5 × chromosome-specific blocks bytes. Batched ridge matrices, solver buffers, genotype blocks, logits, Hessians and LOCO add to this. Very small genotype blocks increase the number of level-one predictors.
 * --correction-batch controls the maximum hit count per GPU correction batch within a block. Reduce it for many covariates or high memory use. Scores select candidates, and CUDA runs the iterative correction calculations on the selected device. The CPU still manages control flow, input decoding, final output and uncorrected probability conversion.
 * --io-workers controls BGEN decoder threads per GPU. Zero uses synchronous decoding. Positive values enable a memory-mapped reader, independent decompression contexts, one pending host block and pinned nonblocking CUDA copies. Four is the default. Budget at least two FP64 blocks of host memory per reader. Use local scratch where possible. PGEN conversion requires additional disk per worker.
-* The synthetic workload generator and comparison scripts are [phase4_bench.py](phase4_bench.py) and [phase4_compare.py](phase4_compare.py). The [README](README.md) describes input and output formats.
+* The synthetic workload generator and comparison scripts are [phase4_bench.py](../test/benchmarks/phase4_bench.py) and [phase4_compare.py](../test/benchmarks/phase4_compare.py). The [README](../README.md) describes input and output formats.

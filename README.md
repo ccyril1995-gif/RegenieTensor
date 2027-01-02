@@ -7,7 +7,7 @@ Experimental PyTorch implementation with optional C++17/CUDA acceleration of two
 - Trait parallelism across visible NVIDIA devices, plus a CPU implementation.
 - Memory-mapped BGEN blocks with bounded prefetch, parallel decoding and pinned CUDA transfers.
 
-[Linux deployment](LINUX.md) · [Native installation and benchmarks](NATIVE.md) · [Original REGENIE](https://github.com/rgcgithub/regenie)
+[Linux deployment](docs/LINUX.md) · [Native installation and benchmarks](docs/NATIVE.md) · [Original REGENIE](https://github.com/rgcgithub/regenie)
 
 See the [100K accuracy and speed comparison](#comparison-with-regenie-413).
 
@@ -16,24 +16,24 @@ See the [100K accuracy and speed comparison](#comparison-with-regenie-413).
 Clone this repository or extract the 0.6.0 archive and enter its top-level source directory. With Python 3.12, venv support and an NVIDIA driver compatible with the selected PyTorch build, run these commands from the source directory.
 
 ```bash
-bash install-linux.sh
+bash bin/install-linux.sh
 source .venv-linux/bin/activate
 regenie-tensor --help
 regenie-tensor --demo --device cuda --method regenie-qt --out demo.npz
 ```
 
-The commands above install the base package. For **native Firth and SPA**, install the [matching wheels](NATIVE.md#install-the-packaged-wheels) or run `bash build-native.sh` with a matching CUDA toolkit and C++17 compiler. Verify with `regenie-tensor --demo --device cuda --method regenie-qt --backend native --out native.npz`.
+The commands above install the base package. For **native Firth and SPA**, install the [matching wheels](docs/NATIVE.md#install-the-packaged-wheels) or run `bash bin/build-native.sh` with a matching CUDA toolkit and C++17 compiler. Verify with `regenie-tensor --demo --device cuda --method regenie-qt --backend native --out native.npz`.
 
-For a source install in a dedicated environment that already has PyTorch, run `python -m pip install .` and `python -m unittest discover -v`. Use --device cpu for CPU execution. Install a CUDA build of PyTorch to run on a GPU.
+For a source install in a dedicated environment that already has PyTorch, run `python -m pip install .` and `python -m unittest discover -s test -t . -v`. Use --device cpu for CPU execution. Install a CUDA build of PyTorch to run on a GPU.
 
 ## C++/CUDA backend
 
-Version 0.6 runs the constrained and full Firth fits and both SPA tails in C++ with FP64 CUDA kernels and ATen. Python selects marker batches and collects results. [Correction tests](test_native_corrections.py) check separation, extreme tails and sparse variants.
+Version 0.6 runs the constrained and full Firth fits and both SPA tails in C++ with FP64 CUDA kernels and ATen. Python selects marker batches and collects results. [Correction tests](test/test_native_corrections.py) check separation, extreme tails and sparse variants.
 
-Follow the [installation guide](NATIVE.md) to add the compiled extension. Choose `--backend native --device cuda` to require it, or `--backend torch` to run the PyTorch implementation. The two-stage engine defaults to `auto`. Check the `backend` field in each NPZ output.
+Follow the [installation guide](docs/NATIVE.md) to add the compiled extension. Choose `--backend native --device cuda` to require it, or `--backend torch` to run the PyTorch implementation. The two-stage engine defaults to `auto`. Check the `backend` field in each NPZ output.
 
 - [C++ bindings and model operations](native/bindings.cpp) and [CUDA kernels](native/kernels.cu) implement the accelerated path.
-- [Python loader](rt_native.py), [tests](test_native.py) and [comparison script](bench_native.py) support deployment and validation.
+- [Python loader](src/rt_native.py), [tests](test/test_native.py) and [comparison script](test/benchmarks/bench_native.py) support deployment and validation.
 
 ## Comparison with REGENIE 4.1.3
 
@@ -58,23 +58,36 @@ Use a fresh directory name, the official executable and both 0.6 wheels installe
 
 ```bash
 export OMP_NUM_THREADS=12 MKL_NUM_THREADS=12 OPENBLAS_NUM_THREADS=1
-python phase4_bench.py cohort --generate --reference /path/to/regenie
-python phase4_bench.py cohort
-python phase4_compare.py cohort
+python test/benchmarks/phase4_bench.py cohort --generate --reference /path/to/regenie
+python test/benchmarks/phase4_bench.py cohort
+python test/benchmarks/phase4_compare.py cohort
 ```
 
-See [per-trait errors, timings and commands](benchmark-100k.json). Executable paths are shortened for portability.
+See [per-trait errors, timings and commands](test/benchmarks/benchmark-100k.json). Executable paths are shortened for portability.
 
-## File guide
+## Repository layout
+
+| Directory | Contents |
+|---|---|
+| [bin/](bin/) | CLI launcher, Linux installer and CUDA build script |
+| [src/](src/) | Python modules and command-line interface |
+| [native/](native/) | C++ bindings, CUDA kernels and extension build files |
+| [test/](test/) | Unit tests, synthetic fixtures and [benchmarks](test/benchmarks/) |
+| [docs/](docs/) | Linux and CUDA setup guides |
+| [wheels/](wheels/) | Prebuilt distributions and SHA-256 checksums |
+
+From a checkout with dependencies installed, run `./bin/regenie-tensor --help` on Linux. After installation, use `regenie-tensor` on either platform. Run the [test suite](test/README.md) from the repository root.
+
+### File guide
 
 | Task | Files |
 |---|---|
-| Install or run the CLI | [Linux setup](LINUX.md), [installer](install-linux.sh), [command-line options](regenie_tensor.py) |
-| Read genotypes and match samples | [BED, BGEN and PGEN readers](genotypes.py) |
-| Fit and test traits | [Ridge and association engine](rt_engine.py), [CPU corrections](rt_corrections.py), [PyTorch corrections](rt_gpu.py), [C++ corrections](native/corrections.h), [CUDA terms](native/corrections.cuh) |
-| Stream BGEN or distribute traits | [Prefetch and GPU scheduling](rt_parallel.py), [I/O timing](benchmark_bgen.py) |
-| Generate and verify synthetic data | [Small fixtures](simulate.py), [100k workload](phase4_bench.py), [reference comparison](phase4_compare.py) |
-| Check correctness | [File formats](test_files.py), [regression](test_tensor.py), [binary models](test_phase3.py), [GPU dispatch](test_phase4.py) |
+| Install or run the CLI | [Linux setup](docs/LINUX.md), [installer](bin/install-linux.sh), [command-line options](src/regenie_tensor.py) |
+| Read genotypes and match samples | [BED, BGEN and PGEN readers](src/genotypes.py) |
+| Fit and test traits | [Ridge and association engine](src/rt_engine.py), [CPU corrections](src/rt_corrections.py), [PyTorch corrections](src/rt_gpu.py), [C++ corrections](native/corrections.h), [CUDA terms](native/corrections.cuh) |
+| Stream BGEN or distribute traits | [Prefetch and GPU scheduling](src/rt_parallel.py), [I/O timing](test/benchmarks/benchmark_bgen.py) |
+| Generate and verify synthetic data | [Small fixtures](test/simulate.py), [100k workload](test/benchmarks/phase4_bench.py), [reference comparison](test/benchmarks/phase4_compare.py) |
+| Check correctness | [File formats](test/test_files.py), [regression](test/test_tensor.py), [binary models](test/test_phase3.py), [GPU dispatch](test/test_phase4.py) |
 
 ## Example analyses
 

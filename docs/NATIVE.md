@@ -2,9 +2,9 @@
 
 The optional extension uses pybind11 to expose C++17 functions on PyTorch tensors. CUDA kernels decode packed PLINK BED calls, impute missing genotypes and reduce marker statistics in FP64. C++ coordinates projection, blockwise ridge solves, logistic regression and quantitative and binary score calculations through ATen. Each call uses the active CUDA stream and releases the Python GIL.
 
-Python still coordinates folds, chromosome exclusion, level-one quantitative fitting, BGEN input and GPU scheduling. With the native backend, [C++](native/corrections.h) controls Firth and SPA iteration, batched CUDA linear algebra and tail probabilities. [CUDA kernels](native/corrections.cuh) fuse per-sample likelihood, probability and weight calculations for Firth and tilted score and curvature calculations for SPA. Firth uses the full Jeffreys determinant in the constrained and alternative fits. SPA supports dense and sparse two-sided tests. The convergence checks synchronize with the host. Select `--backend torch` for the original PyTorch implementation. This is an independent research implementation. The native extension depends on PyTorch.
+Python still coordinates folds, chromosome exclusion, level-one quantitative fitting, BGEN input and GPU scheduling. With the native backend, [C++](../native/corrections.h) controls Firth and SPA iteration, batched CUDA linear algebra and tail probabilities. [CUDA kernels](../native/corrections.cuh) fuse per-sample likelihood, probability and weight calculations for Firth and tilted score and curvature calculations for SPA. Firth uses the full Jeffreys determinant in the constrained and alternative fits. SPA supports dense and sparse two-sided tests. The convergence checks synchronize with the host. Select `--backend torch` for the original PyTorch implementation. This is an independent research implementation. The native extension depends on PyTorch.
 
-[100K benchmark and accuracy](README.md#comparison-with-regenie-413) · [Raw results](benchmark-100k.json) · [Wheel checksums](wheels/SHA256SUMS)
+[100K benchmark and accuracy](../README.md#comparison-with-regenie-413) · [Raw results](../test/benchmarks/benchmark-100k.json) · [Wheel checksums](../wheels/SHA256SUMS)
 
 ## Install the packaged wheels
 
@@ -38,7 +38,7 @@ Install the matching CUDA toolkit including nvcc, Python development headers and
 ```bash
 export TORCH_CUDA_ARCH_LIST="8.9"  # replace with the target compute capability
 export MAX_JOBS=2
-bash build-native.sh
+bash bin/build-native.sh
 ```
 
 On Windows use an x64 Visual Studio developer shell with the virtual environment active. Set CUDA_PATH and CUDA_HOME to the toolkit root.
@@ -54,7 +54,7 @@ python -m pip install --no-build-isolation --no-deps --force-reinstall ./native
 
 ```bash
 regenie-tensor --demo --method regenie-qt --device cuda --backend native --out demo-native.npz
-python -m unittest discover -v
+python -m unittest discover -s test -t . -v
 ```
 
 ```python
@@ -74,10 +74,10 @@ The two-stage engine uses `auto` by default. It selects PyTorch on CPU or when t
 
 ## Correction checks
 
-Run `python -m unittest test_native_corrections -v` to compare with independent CPU fits and check dispatch, sparse variants, separated outcomes and failed fits. For a side-by-side comparison of both CUDA backends on the synthetic 100K cohort, run the following after generating it as described in the README.
+Run `python -m unittest test.test_native_corrections -v` to compare with independent CPU fits and check dispatch, sparse variants, separated outcomes and failed fits. For a side-by-side comparison of both CUDA backends on the synthetic 100K cohort, run the following after generating it as described in the README.
 
 ```bash
-python bench_native.py cohort --modes spa firth --runs 2 --out paired.json
+python test/benchmarks/bench_native.py cohort --modes spa firth --runs 2 --out paired.json
 ```
 
 This optional in-process timer excludes startup and file output. The published upstream comparison uses separate processes and includes those costs.

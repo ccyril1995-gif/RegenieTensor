@@ -10,7 +10,7 @@ from rt_parallel import partition, merge, stream, distributed
 from rt_engine import _load, analyze
 from rt_gpu import firth_batch, spa_batch
 from rt_corrections import firth, spa
-from test_files import make_bgen
+from test.test_files import make_bgen
 
 
 class Phase4(unittest.TestCase):
@@ -91,4 +91,3 @@ class Phase4(unittest.TestCase):
 
 if __name__=='__main__':
     unittest.main()
-

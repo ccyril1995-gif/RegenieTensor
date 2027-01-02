@@ -20,6 +20,6 @@ def load(backend,device):
     except ModuleNotFoundError as exc:
         if exc.name=='_regenie_cuda' and backend=='auto':
             return None
-        raise RuntimeError('Install the native wheel or build with bash build-native.sh') from exc
+        raise RuntimeError('Install the native wheel or build with bash bin/build-native.sh') from exc
     except (ImportError,OSError) as exc:
         raise RuntimeError('CUDA extension failed to load. Rebuild it for this PyTorch installation or select --backend torch.') from exc
