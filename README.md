@@ -1,24 +1,19 @@
-# RegenieTensor 0.4
+# RegenieTensor 0.6.0
 
-Experimental PyTorch implementation of two-step whole-genome regression for quantitative and binary traits. This is an independent research prototype based on the [REGENIE method](https://rgcgithub.github.io/regenie/overview/). It is unaffiliated with the upstream authors.
+Experimental PyTorch implementation with optional C++17/CUDA acceleration of two-step whole-genome regression for quantitative and binary traits. This is an independent research prototype based on the [REGENIE method](https://rgcgithub.github.io/regenie/overview/). It is unaffiliated with the upstream authors.
 
 - Shared blockwise ridge fits for multiple traits, cross-validated level-one models and chromosome-specific LOCO predictions.
 - CUDA decoding of packed BED genotypes, batched Firth likelihood-ratio tests, and two-sided saddlepoint approximation (SPA).
 - Trait parallelism across visible NVIDIA devices, plus a CPU implementation.
 - Memory-mapped BGEN blocks with bounded prefetch, parallel decoding and pinned CUDA transfers.
 
-[Linux deployment](LINUX.md) · [Python wheel](regenie_tensor_prototype-0.4.0-py3-none-any.whl) · [Original REGENIE](https://github.com/rgcgithub/regenie)
+[Linux deployment](LINUX.md) · [Native installation and benchmarks](NATIVE.md) · [Original REGENIE](https://github.com/rgcgithub/regenie)
+
+See the [100K accuracy and speed comparison](#comparison-with-regenie-413).
 
 ## Quick start
 
-Clone the repository and enter the project directory.
-
-```bash
-git clone https://github.com/ccyril1995-gif/RegenieTensor.git
-cd RegenieTensor
-```
-
-With Python 3.12, venv support and an NVIDIA driver compatible with the selected PyTorch build, run these commands from the source directory.
+Clone this repository or extract the 0.6.0 archive and enter its top-level source directory. With Python 3.12, venv support and an NVIDIA driver compatible with the selected PyTorch build, run these commands from the source directory.
 
 ```bash
 bash install-linux.sh
@@ -27,28 +22,39 @@ regenie-tensor --help
 regenie-tensor --demo --device cuda --method regenie-qt --out demo.npz
 ```
 
-To install the packaged release in an existing CUDA-enabled PyTorch environment, run `python -m pip install ./regenie_tensor_prototype-0.4.0-py3-none-any.whl`.
+The commands above install the base package. For **native Firth and SPA**, install the [matching wheels](NATIVE.md#install-the-packaged-wheels) or run `bash build-native.sh` with a matching CUDA toolkit and C++17 compiler. Verify with `regenie-tensor --demo --device cuda --method regenie-qt --backend native --out native.npz`.
 
 For a source install in a dedicated environment that already has PyTorch, run `python -m pip install .` and `python -m unittest discover -v`. Use --device cpu for CPU execution. Install a CUDA build of PyTorch to run on a GPU.
 
-## Performance and agreement with REGENIE
+## C++/CUDA backend
 
-On **100,000 synthetic samples × 100,000 variants**, RegenieTensor 0.4 completed the four two-trait analyses **3.90× to 6.96× faster** than [REGENIE 4.1.3](https://github.com/rgcgithub/regenie/releases/tag/v4.1.3). Both programs agreed on every significance call at **p ≤ 5 × 10⁻⁸**.
+Version 0.6 runs the constrained and full Firth fits and both SPA tails in C++ with FP64 CUDA kernels and ATen. Python selects marker batches and collects results. [Correction tests](test_native_corrections.py) check separation, extreme tails and sparse variants.
 
-| Analysis (two traits per run) | REGENIE CPU | RegenieTensor GPU | Speedup | Largest absolute difference in −log₁₀(p) |
-|---|---:|---:|---:|---:|
-| Quantitative | 213.25 s | 30.63 s | 6.96× | 0.000489 |
-| Binary score | 253.39 s | 48.51 s | 5.22× | 0.000458 |
-| Binary + SPA | 253.39 s | 46.80 s | 5.41× | 0.000174 |
-| Binary + Firth | 257.61 s | 66.09 s | 3.90× | 0.000450 |
+Follow the [installation guide](NATIVE.md) to add the compiled extension. Choose `--backend native --device cuda` to require it, or `--backend torch` to run the PyTorch implementation. The two-stage engine defaults to `auto`. Check the `backend` field in each NPZ output.
 
-**Timing.** Each row is one end-to-end observation on Ubuntu under WSL2 with a Ryzen 9 7900 (12 CPU threads) and a single RTX 4090 (PyTorch 2.11.0+cu128, FP64). REGENIE used the Linux MKL build. Both workflows read the same PLINK BED files. REGENIE ran two commands and wrote intermediate LOCO predictions. Each binary row includes the same 237.72 s Step 1 fit plus its own Step 2 time. Each GPU row includes a fresh Python process, CUDA startup, both steps and NPZ output. The GPU retained LOCO predictions in memory. Input generation and comparison were excluded. 
+- [C++ bindings and model operations](native/bindings.cpp) and [CUDA kernels](native/kernels.cu) implement the accelerated path.
+- [Python loader](rt_native.py), [tests](test_native.py) and [comparison script](bench_native.py) support deployment and validation.
 
-**Numerical agreement.** We aligned variants by ID, position, chromosome and alleles, and LOCO predictions by sample ID. All eight trait-by-analysis comparisons matched on lead variant and selected ridge parameter. The 800,000 comparisons include repeated analyses of the same two binary traits. The largest absolute differences were 5.16 × 10⁻⁷ for beta, 5.08 × 10⁻⁸ for SE and 0.000489 for −log₁₀(p). At a score threshold of 0.001, each program selected the same 302 trait–variant pairs for each correction (188 for B1 and 114 for B2). 
+## Comparison with REGENIE 4.1.3
+
+Each run used **100,000 synthetic samples × 100,000 variants** and two traits. The last two columns compare −log₁₀(p) against the printed [REGENIE 4.1.3](https://github.com/rgcgithub/regenie/releases/tag/v4.1.3) results across 200,000 tests per row and within the subset receiving corrections.
+
+| Analysis | REGENIE | Native 0.6 | Speedup | Max absolute error | Max on corrected tests |
+|---|---:|---:|---:|---:|---:|
+| Quantitative | 213.25 s | 25.16 s | 8.47× | 0.000489 | — |
+| Binary score | 258.74 s | 42.90 s | 6.03× | 0.000458 | — |
+| Binary + SPA | 259.08 s | 43.85 s | 5.91× | 0.000174 | 0.000174 |
+| Binary + Firth | 262.78 s | 62.45 s | 4.21× | 0.00045 | 0.00045 |
+
+**Agreement.** All lead variants, ridge choices and significance calls at p ≤ 5 × 10⁻⁸ matched. At a score p-value threshold of 0.001, both implementations selected the same **302 trait–variant pairs** for each correction (188 for B1 and 114 for B2). All corrected tests produced finite results. Across the four rows the largest absolute differences were 5.15e-07 for beta, 5.01e-07 for standard error and 0.000489 for −log₁₀(p). These comparisons include rounding in the reference output. The binary rows reuse the same two traits.
+
+**Native port check.** Compared with the archived RegenieTensor 0.4 PyTorch results on the same cohort, the maximum absolute change in −log₁₀(p) among corrected pairs was 2.13 × 10⁻¹⁴ for SPA and 6.79 × 10⁻¹² for Firth.
+
+**Timing.** Single end-to-end runs on Ubuntu under WSL2, Ryzen 9 7900 (12 threads for REGENIE MKL) and one RTX 4090 (PyTorch 2.11.0+cu128, FP64). Each native run started a new Python process, read PLINK BED, ran both stages and wrote NPZ output. REGENIE wrote LOCO files between stages. Each binary reference time includes the shared 243.02 s Step 1 fit and its own Step 2. The binary reference was rerun and the quantitative reference came from the previous run on the same files. Build and test work overlapped part of the binary reference fit. The earlier binary fit took 237.72 s. The ratios measure full workflows, including I/O and startup, and cannot isolate correction kernel speed.
 
 ### Reproduce the comparison
 
-Use a fresh directory name, a local copy of the official executable and an installed CUDA environment. The generator uses seed 202701, four autosomes, two covariates, five contiguous folds and blocks of 625 markers. The binary traits have 18,799 and 3,497 cases. The BED file alone takes 2.5 GB.
+Use a fresh directory name, the official executable and both 0.6 wheels installed in a CUDA environment. The benchmark requires native dispatch. The generator uses seed 202701, four autosomes, two covariates, five contiguous folds and blocks of 625 markers. The binary traits have 18,799 and 3,497 cases. The BED file alone takes 2.5 GB.
 
 ```bash
 export OMP_NUM_THREADS=12 MKL_NUM_THREADS=12 OPENBLAS_NUM_THREADS=1
@@ -65,7 +71,7 @@ See [per-trait errors, timings and commands](benchmark-100k.json). Executable pa
 |---|---|
 | Install or run the CLI | [Linux setup](LINUX.md), [installer](install-linux.sh), [command-line options](regenie_tensor.py) |
 | Read genotypes and match samples | [BED, BGEN and PGEN readers](genotypes.py) |
-| Fit and test traits | [Ridge and association engine](rt_engine.py), [CPU corrections](rt_corrections.py), [CUDA corrections](rt_gpu.py) |
+| Fit and test traits | [Ridge and association engine](rt_engine.py), [CPU corrections](rt_corrections.py), [PyTorch corrections](rt_gpu.py), [C++ corrections](native/corrections.h), [CUDA terms](native/corrections.cuh) |
 | Stream BGEN or distribute traits | [Prefetch and GPU scheduling](rt_parallel.py), [I/O timing](benchmark_bgen.py) |
 | Generate and verify synthetic data | [Small fixtures](simulate.py), [100k workload](phase4_bench.py), [reference comparison](phase4_compare.py) |
 | Check correctness | [File formats](test_files.py), [regression](test_tensor.py), [binary models](test_phase3.py), [GPU dispatch](test_phase4.py) |
@@ -121,4 +127,3 @@ With --phenoColList the leading axis is trait order. beta, se, p, neg_log10_p an
 This package covers additive single-variant tests. Missing-phenotype handling, genotype filtering, convergence rules and sparse calculations may differ from upstream. Validate with reference results and null simulations for the intended cohort. No gene tests, survival models or distributed multi-node execution are included. The multi-GPU path is experimental. Single-GPU testing used an RTX 4090 on Windows and Ubuntu under WSL2. The physical two-GPU test remains unverified.
 
 Method reference — Mbatchou et al., [Computationally efficient whole-genome regression for quantitative and binary traits](https://doi.org/10.1038/s41588-021-00870-7), Nature Genetics 53, 1097–1103 (2021).
-
