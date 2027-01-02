@@ -16,6 +16,8 @@ regenie-tensor --help
 
 Default installation creates .venv-linux in the checkout. RT_VENV may specify an existing dedicated virtual environment by absolute path. This option was used in WSL. On Ubuntu with missing ensurepip, install the matching python3-venv package. The installer downloads numerical packages and PyTorch CUDA dependencies. Set TORCH_VERSION and TORCH_INDEX together to select a compatible build from [PyTorch](https://pytorch.org/get-started/locally/). If a compatible CUDA environment is already configured, install with `python -m pip install .` or install the wheel directly.
 
+After the base install, see [C++/CUDA setup](NATIVE.md) for prebuilt wheels and compilation on other GPUs.
+
 ## Check the installation
 
 Run `python -m unittest discover -v` in the checkout. A single-GPU host skips the two-device test. Use `python -m unittest test_phase4.Phase4.test_dispatch -v` to check the dispatcher with simulated device assignments.
@@ -39,4 +41,3 @@ regenie-tensor --bed sim --phenoFile pheno --covarFile cov --bt \
 * --correction-batch controls the maximum hit count per GPU correction batch within a block. Reduce it for many covariates or high memory use. Scores select candidates, and CUDA runs the iterative correction calculations on the selected device. The CPU still manages control flow, input decoding, final output and uncorrected probability conversion.
 * --io-workers controls BGEN decoder threads per GPU. Zero uses synchronous decoding. Positive values enable a memory-mapped reader, independent decompression contexts, one pending host block and pinned nonblocking CUDA copies. Four is the default. Budget at least two FP64 blocks of host memory per reader. Use local scratch where possible. PGEN conversion requires additional disk per worker.
 * The synthetic workload generator and comparison scripts are [phase4_bench.py](phase4_bench.py) and [phase4_compare.py](phase4_compare.py). The [README](README.md) describes input and output formats.
-
