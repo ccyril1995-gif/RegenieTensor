@@ -21,6 +21,7 @@ def compare(root,mode):
     ref='ref'+mode
     with np.load(root/(gpu+'.npz')) as z:
         vals=dict(z)
+    assert vals['backend'].item()=='native'
     ids=vals['variant']
     assert len(ids)==len(set(ids))==100000 and len(vals['iid'])==100000
     assert list(vals['traits'])==CASES[mode]
@@ -89,4 +90,3 @@ if __name__=='__main__':
     for root in map(Path,sys.argv[1:]):
         report={mode:compare(root,mode) for mode in CASES}
         (root/'phase4.json').write_text(json.dumps(report,indent=2))
-

@@ -75,7 +75,7 @@ def benchmark(a):
                 cmds=[first,second]
             else:
                 out='gpu'+mode
-                cmd=[sys.executable,'-m','regenie_tensor',*flags,'--device','cuda','--block',str(B),*opt,'--out',out+'.npz']
+                cmd=[sys.executable,'-m','regenie_tensor',*flags,'--device','cuda','--backend','native','--block',str(B),*opt,'--out',out+'.npz']
                 times=[invoke(cmd,out+'.txt')]
                 cmds=[cmd]
             Path(out+'.json').write_text(json.dumps(dict(times=times,commands=cmds),indent=2))
@@ -94,4 +94,3 @@ if __name__=='__main__':
     if a.generate:
         generate()
     benchmark(a)
-
